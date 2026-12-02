@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.db import db
 from app.services.common import row_dict
+from app.services.ring import FILL_MODES
 
 router = APIRouter(tags=["卡面"])
 
@@ -27,6 +28,7 @@ def cards():
 class RuleIn(BaseModel):
     frames_per_seg: int
     full_policy: str
+    fill_mode: str | None = None
 
 
 @router.get("/环规")
@@ -41,9 +43,17 @@ def save_rules(body: RuleIn):
         raise HTTPException(400, "每段帧数要在 2 到 30")
     if body.full_policy not in ("覆盖最旧", "停录"):
         raise HTTPException(400, "卡满策略只能是覆盖最旧或停录")
+    if body.fill_mode is not None and body.fill_mode not in FILL_MODES:
+        raise HTTPException(400, "送满开法只能是只封当前段或同时露出下一段")
     with db() as conn:
-        conn.execute(
-            "UPDATE ring_rules SET frames_per_seg=?, full_policy=? WHERE id=1",
-            (body.frames_per_seg, body.full_policy),
-        )
+        if body.fill_mode is not None:
+            conn.execute(
+                "UPDATE ring_rules SET frames_per_seg=?, full_policy=?, fill_mode=? WHERE id=1",
+                (body.frames_per_seg, body.full_policy, body.fill_mode),
+            )
+        else:
+            conn.execute(
+                "UPDATE ring_rules SET frames_per_seg=?, full_policy=? WHERE id=1",
+                (body.frames_per_seg, body.full_policy),
+            )
         return row_dict(conn.execute("SELECT * FROM ring_rules WHERE id=1").fetchone())

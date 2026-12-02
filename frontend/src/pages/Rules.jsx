@@ -4,6 +4,7 @@ import { api } from "../api";
 export default function Rules() {
   const [frames, setFrames] = useState(4);
   const [policy, setPolicy] = useState("覆盖最旧");
+  const [fillMode, setFillMode] = useState("同时露出下一段");
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
 
@@ -11,6 +12,7 @@ export default function Rules() {
     api("/环规").then((r) => {
       setFrames(r.frames_per_seg);
       setPolicy(r.full_policy);
+      if (r.fill_mode) setFillMode(r.fill_mode);
     }).catch((e) => setErr(e.message));
   }, []);
 
@@ -20,9 +22,9 @@ export default function Rules() {
     try {
       const r = await api("/环规", {
         method: "POST",
-        body: JSON.stringify({ frames_per_seg: Number(frames), full_policy: policy }),
+        body: JSON.stringify({ frames_per_seg: Number(frames), full_policy: policy, fill_mode: fillMode }),
       });
-      setOk(`已记下：每段 ${r.frames_per_seg} 帧，卡满 ${r.full_policy}`);
+      setOk(`已记下：每段 ${r.frames_per_seg} 帧，卡满 ${r.full_policy}，送满 ${r.fill_mode}`);
     } catch (e) {
       setErr(e.message);
     }
@@ -40,8 +42,16 @@ export default function Rules() {
             <option value="停录">停录</option>
           </select>
         </label>
+        <label>
+          送满
+          <select value={fillMode} onChange={(e) => setFillMode(e.target.value)}>
+            <option value="同时露出下一段">同时露出下一段</option>
+            <option value="只封当前段">只封当前段</option>
+          </select>
+        </label>
         <button onClick={save}>保存</button>
       </div>
+      <p className="hint">送满开法只说这一件事：当前段送满的同一刻，要不要立刻露出一个零帧、索引未提交的下一段。</p>
       {err && <p className="err">{err}</p>}
       {ok && <p>{ok}</p>}
     </section>

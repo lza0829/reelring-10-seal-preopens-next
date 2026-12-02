@@ -26,6 +26,12 @@ def db():
         conn.close()
 
 
+def begin_immediate(conn: sqlite3.Connection) -> None:
+    """让这次写操作立刻拿到写锁，送帧与掉电互不插队。"""
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
@@ -68,7 +74,13 @@ def init_schema(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS ring_rules (
           id INTEGER PRIMARY KEY,
           frames_per_seg INTEGER NOT NULL,
-          full_policy TEXT NOT NULL
+          full_policy TEXT NOT NULL,
+          fill_mode TEXT NOT NULL DEFAULT '同时露出下一段'
         );
         """
     )
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(ring_rules)").fetchall()}
+    if "fill_mode" not in cols:
+        conn.execute(
+            "ALTER TABLE ring_rules ADD COLUMN fill_mode TEXT NOT NULL DEFAULT '同时露出下一段'"
+        )

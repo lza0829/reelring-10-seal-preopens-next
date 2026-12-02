@@ -25,7 +25,11 @@ export default function RingFace() {
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
-        {face && <span>卡满策略 {face.rules.full_policy} · 每段 {face.rules.frames_per_seg} 帧</span>}
+        {face && (
+          <span>
+            卡满策略 {face.rules.full_policy} · 每段 {face.rules.frames_per_seg} 帧 · 送满 {face.rules.fill_mode}
+          </span>
+        )}
       </div>
       {err && <p className="err">{err}</p>}
       {face && (

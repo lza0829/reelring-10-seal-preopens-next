@@ -37,11 +37,23 @@ export default function Ingest() {
       </div>
       {err && <p className="err">{err}</p>}
       {last && (
-        <p>
-          片段 {last.seq} 槽 {last.slot_no} · 已写 {last.frames} 帧 ·
-          <span className={`tag tag-${last.state}`}>{last.state}</span>
-          <span className={`tag tag-${last.index_state}`}>{last.index_state}</span>
-        </p>
+        <div className="receipt">
+          <p>
+            片段 {last.seq} 槽 {last.slot_no} · 已写 {last.frames} 帧 ·
+            <span className={`tag tag-${last.state}`}>{last.state}</span>
+            <span className={`tag tag-${last.index_state}`}>{last.index_state}</span>
+          </p>
+          {last.filled ? (
+            <p>
+              这一帧把当前段送满 · 开法「{last.fill_mode}」·
+              {last.next_opened
+                ? <> 下一段已露出：片段 {last.next_segment?.seq} 槽 {last.next_segment?.slot_no}，{last.next_segment?.frames} 帧，{last.next_segment?.state}，索引{last.next_segment?.index_state}</>
+                : <> 下一段还没开</>}
+            </p>
+          ) : (
+            <p>还没送满（门槛未到），下一段开没开这件事不发生。</p>
+          )}
+        </div>
       )}
     </section>
   );

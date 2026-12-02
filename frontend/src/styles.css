@@ -133,6 +133,11 @@ th, td {
 th { color: var(--muted); font-weight: 700; }
 .mono { font-family: var(--mono); font-size: 0.82rem; }
 .err { color: var(--magenta-deep); font-weight: 700; }
+.hint { color: var(--muted); font-size: 0.86rem; margin: 0; }
+.receipt { border-left: 3px solid var(--magenta); padding-left: 0.7rem; margin-top: 0.6rem; }
+.receipt p { margin: 0.25rem 0; }
+.zero-row td { background: rgba(208, 18, 106, 0.07); }
+.zero-mark { color: var(--magenta-deep); font-weight: 800; font-size: 0.78rem; }
 .dial-wrap {
   display: grid;
   grid-template-columns: 280px 1fr;

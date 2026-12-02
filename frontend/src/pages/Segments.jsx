@@ -17,11 +17,11 @@ export default function Segments() {
         </thead>
         <tbody>
           {rows.map((s) => (
-            <tr key={s.id}>
+            <tr key={s.id} className={s.frames === 0 ? "zero-row" : undefined}>
               <td>{s.camera_name}</td>
               <td className="mono">{s.seq}</td>
               <td className="mono">{s.slot_no}</td>
-              <td>{s.frames}</td>
+              <td>{s.frames}{s.frames === 0 && <span className="zero-mark"> 零帧</span>}</td>
               <td><span className={`tag tag-${s.state}`}>{s.state}</span></td>
               <td><span className={`tag tag-${s.index_state}`}>{s.index_state}</span></td>
               <td className="mono">{s.opened_at}</td>
